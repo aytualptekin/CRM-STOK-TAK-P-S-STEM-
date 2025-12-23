@@ -1,0 +1,90 @@
+═══════════════════════════════════════════════════════════════
+  EXE DOSYALARI OLUŞTURMA KILAVUZU
+═══════════════════════════════════════════════════════════════
+
+Bu kılavuz, projeyi exe dosyalarına çevirip öğretmenin 
+bilgisayarında Python kurmadan kullanmak için hazırlanmıştır.
+
+═══════════════════════════════════════════════════════════════
+  ADIM 1: PYINSTALLER KURULUMU
+═══════════════════════════════════════════════════════════════
+
+1. Siyah pencere açın: Windows + R → cmd → Enter
+2. Proje klasörüne gidin:
+   cd Desktop\proje
+3. Şunu yazın:
+   pip install pyinstaller
+4. Enter tuşuna basın
+5. Kurulum bitince devam edin
+
+═══════════════════════════════════════════════════════════════
+  ADIM 2: EXE DOSYALARINI OLUŞTURMA
+═══════════════════════════════════════════════════════════════
+
+YÖNTEM 1: Otomatik (Önerilen)
+
+1. Proje klasöründe build_exe.bat dosyasına çift tıklayın
+2. Script otomatik olarak tüm exe dosyalarını oluşturacak
+3. İşlem bitince "dist" klasöründe exe dosyalarını bulacaksınız
+
+YÖNTEM 2: Manuel
+
+1. Siyah pencere açın
+2. Proje klasörüne gidin:
+   cd Desktop\proje
+3. Şunu yazın:
+   python build_exe.py
+4. Enter tuşuna basın
+5. Tüm exe dosyaları oluşturulacak
+
+═══════════════════════════════════════════════════════════════
+  ADIM 3: OLUŞTURULAN DOSYALAR
+═══════════════════════════════════════════════════════════════
+
+"dist" klasöründe şu exe dosyaları oluşacak:
+
+  - Server.exe          (Socket server)
+  - Client1.exe         (Departman 1 client)
+  - Client2.exe         (Departman 2 client)
+  - Admin.exe           (Admin paneli)
+  - WebServer.exe       (Web sunucusu)
+  - Tedarik.exe         (Tedarik bildirim sistemi)
+
+═══════════════════════════════════════════════════════════════
+  ADIM 4: ÖĞRETMENİN BİLGİSAYARINDA KULLANMA
+═══════════════════════════════════════════════════════════════
+
+1. "dist" klasöründeki TÜM exe dosyalarını kopyalayın
+2. Ayrıca "templates" ve "static" klasörlerini de kopyalayın
+   (WebServer.exe için gerekli)
+3. Tüm dosyaları bir klasöre koyun (örnek: "StokYonetim")
+4. Öğretmenin bilgisayarına bu klasörü kopyalayın
+
+KULLANIM:
+
+1. Server.exe'ye çift tıklayın (1. pencere açılacak)
+2. Client1.exe'ye çift tıklayın (2. pencere açılacak)
+3. WebServer.exe'ye çift tıklayın (3. pencere açılacak)
+4. Tarayıcıda http://localhost:5000 adresini açın
+
+NOT: Python kurulumuna GEREK YOK! Exe dosyaları çalışır.
+
+═══════════════════════════════════════════════════════════════
+  ÖNEMLİ NOTLAR
+═══════════════════════════════════════════════════════════════
+
+✅ Exe dosyaları Windows Defender tarafından uyarı verebilir
+   (Normal bir durum, "Yine de çalıştır" deyin)
+
+✅ İlk çalıştırmada exe dosyaları biraz yavaş açılabilir
+   (Normal, bir sonraki açılışta hızlı olacak)
+
+✅ Veritabanı (stock_database.db) exe dosyalarının yanında
+   otomatik oluşturulur
+
+✅ Templates ve static klasörleri WebServer.exe ile aynı
+   klasörde olmalı
+
+═══════════════════════════════════════════════════════════════
+
+

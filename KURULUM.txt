@@ -1,0 +1,63 @@
+═══════════════════════════════════════════════════════════════
+  STOK YÖNETİM SİSTEMİ - HIZLI KURULUM KILAVUZU
+═══════════════════════════════════════════════════════════════
+
+Bu dosya, öğretmenin bilgisayarında hızlıca kurulum yapmak için hazırlanmıştır.
+
+═══════════════════════════════════════════════════════════════
+  ADIM 1: PYTHON KURULUMU
+═══════════════════════════════════════════════════════════════
+
+1. Python kurulum dosyasını çalıştırın (python-3.x.x.exe)
+2. Kurulum sırasında "Add Python to PATH" kutucuğunu İŞARETLEYİN ✅
+3. "Install Now" butonuna tıklayın
+4. Kurulum bitince "Close" butonuna tıklayın
+
+═══════════════════════════════════════════════════════════════
+  ADIM 2: FLASK KURULUMU
+═══════════════════════════════════════════════════════════════
+
+1. Siyah pencere açın: Windows + R → cmd → Enter
+2. Şunu yazın: pip install flask
+3. Enter tuşuna basın
+4. Kurulum bitince devam edin
+
+═══════════════════════════════════════════════════════════════
+  ADIM 3: SİSTEMİ ÇALIŞTIRMA
+═══════════════════════════════════════════════════════════════
+
+3 AYRI SİYAH PENCERE AÇIN:
+
+PENCERE 1 - Server:
+  cd Desktop\proje
+  python server.py
+
+PENCERE 2 - Client:
+  cd Desktop\proje
+  python client1.py
+  (Şifre: 11)
+
+PENCERE 3 - Web Server:
+  cd Desktop\proje
+  python web_server.py
+
+═══════════════════════════════════════════════════════════════
+  ADIM 4: WEB SİTESİNİ AÇMA
+═══════════════════════════════════════════════════════════════
+
+Tarayıcıda şu adresi açın:
+  http://localhost:5000
+
+═══════════════════════════════════════════════════════════════
+  ÖNEMLİ NOTLAR
+═══════════════════════════════════════════════════════════════
+
+✅ 3 pencere de açık kalmalı (kapatmayın!)
+✅ Server önce başlatılmalı
+✅ Web sitesi otomatik açılır, açılmazsa manuel açın
+✅ Detaylı bilgi için README.md dosyasını okuyun
+
+═══════════════════════════════════════════════════════════════
+
+
+

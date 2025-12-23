@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stok Yönetim Sistemi - Kategoriler</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="header-title-section">
+                    <h1>🛒 Stok Yönetim Sistemi</h1>
+                    <p class="author-name">Ege MYO Aytu Alptekin</p>
+                </div>
+                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                    {% if session.get('user_id') %}
+                        <span style="color: #4CAF50; font-weight: 600; font-size: 16px;">👤 {{ session.get('username') }}</span>
+                        <a href="/game" style="background: #4CAF50; color: white; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-weight: 600; font-size: 16px; transition: background 0.3s;" onmouseover="this.style.background='#45a049'" onmouseout="this.style.background='#4CAF50'">🎮 Oyun</a>
+                        <a href="/logout" style="background: #f44336; color: white; text-decoration: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; font-weight: 600; transition: background 0.3s;" onmouseover="this.style.background='#d32f2f'" onmouseout="this.style.background='#f44336'">🚪 Çıkış Yap</a>
+                    {% else %}
+                        <a href="/login" style="background: #4CAF50; color: white; text-decoration: none; padding: 10px 25px; border-radius: 5px; font-weight: 600; font-size: 16px; transition: background 0.3s;" onmouseover="this.style.background='#45a049'" onmouseout="this.style.background='#4CAF50'">🔐 Giriş Yap</a>
+                        <a href="/register" style="background: #2196F3; color: white; text-decoration: none; padding: 10px 25px; border-radius: 5px; font-weight: 600; font-size: 16px; transition: background 0.3s;" onmouseover="this.style.background='#1976D2'" onmouseout="this.style.background='#2196F3'">📝 Kayıt Ol</a>
+                    {% endif %}
+                    <a href="/cart" class="cart-button" style="background: #FF9800; color: white; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-weight: 600; font-size: 16px;">
+                        🛒 Sepet (<span id="cart-count">{{ cart_count }}</span>)
+                    </a>
+                </div>
+            </div>
+            <p class="subtitle">Kategorileri seçerek ürünleri görüntüleyin ve satın alın</p>
+        </header>
+
+        <main>
+            {% if not session.get('user_id') %}
+            <div style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; padding: 40px; margin: 30px 20px; border-radius: 15px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                <h2 style="margin-bottom: 20px; font-size: 2.2em; font-weight: bold;">🎮 İndirim Oyunu!</h2>
+                <p style="margin-bottom: 30px; font-size: 1.3em; line-height: 1.6;">Kayıt olun ve günlük oyun oynayarak <strong>%5, %10 veya %15</strong> indirim kazanın!</p>
+                <p style="margin-bottom: 30px; font-size: 1.1em; opacity: 0.9;">Oyunu oynamak için önce kayıt olmanız veya giriş yapmanız gerekiyor.</p>
+                <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                    <a href="/register" style="display: inline-block; padding: 15px 40px; background: white; color: #4CAF50; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 1.2em; transition: all 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.2);" onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 6px 15px rgba(0,0,0,0.3)'" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 10px rgba(0,0,0,0.2)'">📝 Kayıt Ol</a>
+                    <a href="/login" style="display: inline-block; padding: 15px 40px; background: rgba(255, 255, 255, 0.2); color: white; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 1.2em; border: 3px solid white; transition: all 0.3s;" onmouseover="this.style.background='rgba(255, 255, 255, 0.3)'; this.style.transform='scale(1.05)'" onmouseout="this.style.background='rgba(255, 255, 255, 0.2)'; this.style.transform='scale(1)'">🔐 Giriş Yap</a>
+                </div>
+            </div>
+            {% else %}
+            <div style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); color: white; padding: 30px; margin: 30px 20px; border-radius: 15px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                <h2 style="margin-bottom: 15px; font-size: 1.8em;">🎮 İndirim Oyunu!</h2>
+                <p style="margin-bottom: 20px; font-size: 1.2em;">Günlük oyun oynayarak indirim kazanabilirsiniz!</p>
+                <a href="/game" style="display: inline-block; padding: 15px 40px; background: white; color: #2196F3; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 1.2em; transition: all 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.2);" onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 6px 15px rgba(0,0,0,0.3)'" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 10px rgba(0,0,0,0.2)'">🎮 Oyunu Oyna</a>
+            </div>
+            {% endif %}
+            
+            <div class="categories-grid">
+                {% if categories %}
+                    {% for category in categories %}
+                    <div class="category-card" onclick="window.location.href='/category/{{ category|urlencode_path }}'">
+                        <div class="category-icon">
+                            {% if category == "Elektronik" %}
+                                📱
+                            {% elif category == "Bilgisayar" %}
+                                💻
+                            {% elif category == "Mobilya" %}
+                                🪑
+                            {% elif category == "Kırtasiye" %}
+                                📝
+                            {% else %}
+                                📦
+                            {% endif %}
+                        </div>
+                        <h2>{{ category }}</h2>
+                        <p class="category-link">Ürünleri görüntüle →</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p>Henüz kategori bulunmuyor.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+
+        <footer>
+            <p>Socket Tabanlı Dağıtık Stok Yönetim Sistemi</p>
+        </footer>
+    </div>
+</body>
+</html>
+

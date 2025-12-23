@@ -1,0 +1,117 @@
+═══════════════════════════════════════════════════════════════
+  EXE DOSYALARI İLE KULLANIM KILAVUZU
+  (Öğretmenin Bilgisayarında - Python Gerektirmez)
+═══════════════════════════════════════════════════════════════
+
+Bu kılavuz, exe dosyalarını kullanarak sistemi çalıştırmak
+için hazırlanmıştır. Python kurulumuna GEREK YOKTUR!
+
+═══════════════════════════════════════════════════════════════
+  HAZIRLIK
+═══════════════════════════════════════════════════════════════
+
+1. Tüm exe dosyalarını bir klasöre koyun:
+   - Server.exe
+   - Client1.exe
+   - Client2.exe
+   - Admin.exe
+   - WebServer.exe
+   - Tedarik.exe (isteğe bağlı)
+
+2. WebServer.exe için gerekli klasörler:
+   - templates klasörü (exe ile aynı klasörde)
+   - static klasörü (exe ile aynı klasörde)
+
+3. Tüm dosyaları USB belleğe veya bir klasöre kopyalayın
+
+═══════════════════════════════════════════════════════════════
+  KULLANIM
+═══════════════════════════════════════════════════════════════
+
+ADIM 1: Server'ı Başlatma
+
+1. Server.exe dosyasına çift tıklayın
+2. Siyah bir pencere açılacak
+3. Şöyle bir mesaj göreceksiniz:
+   "STOK YÖNETİM SUNUCUSU BAŞLATILDI"
+4. Bu pencereyi AÇIK BIRAKIN (kapatmayın!)
+
+ADIM 2: Client'ı Başlatma
+
+1. Client1.exe dosyasına çift tıklayın
+2. Yeni bir siyah pencere açılacak
+3. Şifre sorulacak: 11 yazın ve Enter'a basın
+4. Artık stok girişi yapabilirsiniz
+
+ADIM 3: Web Sitesini Açma
+
+1. WebServer.exe dosyasına çift tıklayın
+2. Yeni bir siyah pencere açılacak
+3. Tarayıcı otomatik açılacak
+4. Eğer açılmazsa, tarayıcıda şu adresi açın:
+   http://localhost:5000
+
+═══════════════════════════════════════════════════════════════
+  ÖNEMLİ NOTLAR
+═══════════════════════════════════════════════════════════════
+
+⚠️ Windows Defender Uyarısı:
+   İlk çalıştırmada Windows Defender uyarı verebilir.
+   Bu normal bir durumdur. "Yine de çalıştır" deyin.
+
+⚠️ İlk Açılış Yavaş Olabilir:
+   Exe dosyaları ilk açılışta biraz yavaş olabilir.
+   Bu normaldir, bir sonraki açılışta hızlı olacaktır.
+
+⚠️ 3 Pencere Açık Kalmalı:
+   - Server.exe penceresi
+   - Client1.exe penceresi
+   - WebServer.exe penceresi
+   Bu pencereleri kapatmayın!
+
+⚠️ Veritabanı:
+   stock_database.db dosyası otomatik oluşturulur.
+   Exe dosyalarının yanında bulunur.
+
+═══════════════════════════════════════════════════════════════
+  SORUN ÇÖZME
+═══════════════════════════════════════════════════════════════
+
+SORUN: "Windows protected your PC" uyarısı
+ÇÖZÜM: "More info" → "Run anyway" tıklayın
+
+SORUN: Exe dosyası açılmıyor
+ÇÖZÜM: Sağ tık → "Yönetici olarak çalıştır"
+
+SORUN: Web sitesi açılmıyor
+ÇÖZÜM: 
+  1. Server.exe'nin çalıştığından emin olun
+  2. Tarayıcıda manuel olarak açın: http://localhost:5000
+  3. WebServer.exe'yi kapatıp tekrar açın
+
+SORUN: "templates bulunamadı" hatası
+ÇÖZÜM: templates ve static klasörlerinin WebServer.exe ile
+       aynı klasörde olduğundan emin olun
+
+═══════════════════════════════════════════════════════════════
+  HIZLI BAŞLATMA (İsteğe Bağlı)
+═══════════════════════════════════════════════════════════════
+
+Tüm programları tek tıkla başlatmak için:
+
+1. Not Defteri'ni açın
+2. Şunu yazın:
+
+   @echo off
+   start Server.exe
+   timeout /t 2
+   start Client1.exe
+   timeout /t 2
+   start WebServer.exe
+
+3. Dosyayı "BASLAT.bat" olarak kaydedin
+4. Bu dosyaya çift tıklayarak tüm programları başlatabilirsiniz
+
+═══════════════════════════════════════════════════════════════
+
+

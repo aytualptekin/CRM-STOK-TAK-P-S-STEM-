@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ category_name }} - Stok Yönetim Sistemi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="header-title-section">
+                    <h1>📦 {{ category_name }} Kategorisi</h1>
+                    <p class="author-name">Ege MYO Aytu Alptekin</p>
+                </div>
+                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                    {% if session.get('user_id') %}
+                        <span style="color: #4CAF50; font-weight: 600; font-size: 16px;">👤 {{ session.get('username') }}</span>
+                        <a href="/game" style="background: #4CAF50; color: white; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-weight: 600; font-size: 16px; transition: background 0.3s;" onmouseover="this.style.background='#45a049'" onmouseout="this.style.background='#4CAF50'">🎮 Oyun</a>
+                        <a href="/logout" style="background: #f44336; color: white; text-decoration: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; font-weight: 600; transition: background 0.3s;" onmouseover="this.style.background='#d32f2f'" onmouseout="this.style.background='#f44336'">🚪 Çıkış Yap</a>
+                    {% else %}
+                        <a href="/login" style="background: #4CAF50; color: white; text-decoration: none; padding: 10px 25px; border-radius: 5px; font-weight: 600; font-size: 16px; transition: background 0.3s;" onmouseover="this.style.background='#45a049'" onmouseout="this.style.background='#4CAF50'">🔐 Giriş Yap</a>
+                        <a href="/register" style="background: #2196F3; color: white; text-decoration: none; padding: 10px 25px; border-radius: 5px; font-weight: 600; font-size: 16px; transition: background 0.3s;" onmouseover="this.style.background='#1976D2'" onmouseout="this.style.background='#2196F3'">📝 Kayıt Ol</a>
+                    {% endif %}
+                    <a href="/cart" class="cart-button" style="background: #FF9800; color: white; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-weight: 600; font-size: 16px;">
+                        🛒 Sepet (<span id="cart-count">{{ cart_count }}</span>)
+                    </a>
+                </div>
+            </div>
+            <a href="/" class="back-button">← Ana Sayfaya Dön</a>
+        </header>
+
+        <main>
+            {% if products %}
+                <div class="products-grid">
+                    {% for product in products %}
+                    <div class="product-card">
+                        <div class="product-header">
+                            <h3>{{ product.name }}</h3>
+                            <div class="product-info">
+                                <span class="price-tag">{{ "%.2f"|format(product.price|default(0)|float) }} TL</span>
+                                <span class="stock-badge {% if product.stock == 0 %}out-of-stock{% elif product.stock < 10 %}low-stock{% elif product.stock < 30 %}medium-stock{% else %}in-stock{% endif %}">
+                                    Stok: {{ product.stock }} adet
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="product-actions">
+                            <input type="number" 
+                                   id="quantity-{{ loop.index }}" 
+                                   class="quantity-input" 
+                                   min="1" 
+                                   max="{{ product.stock }}" 
+                                   value="1" 
+                                   {% if product.stock == 0 %}disabled{% endif %}>
+                            <button class="add-to-cart-btn" 
+                                    onclick="addToCart('{{ product.name }}', {{ loop.index }}, {{ product.stock }})"
+                                    {% if product.stock == 0 %}disabled{% endif %}>
+                                {% if product.stock == 0 %}
+                                    Stokta Yok
+                                {% else %}
+                                    Sepete Ekle
+                                {% endif %}
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>Bu kategoride henüz ürün bulunmuyor.</p>
+                    <a href="/" class="back-link">Ana Sayfaya Dön</a>
+                </div>
+            {% endif %}
+        </main>
+
+        <div id="message" class="message hidden"></div>
+
+        <footer>
+            <p>Socket Tabanlı Dağıtık Stok Yönetim Sistemi</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sepetim - Stok Yönetim Sistemi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+                <div class="header-top">
+                    <div class="header-title-section">
+                        <h1>🛒 Sepetim</h1>
+                        <p class="author-name">Ege MYO Aytu Alptekin</p>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        {% if user_logged_in %}
+                            <span style="color: #4CAF50; font-weight: 500;">👤 {{ username }}</span>
+                            <a href="/logout" style="background: #f44336; color: white; text-decoration: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; font-weight: 600; transition: background 0.3s;" onmouseover="this.style.background='#d32f2f'" onmouseout="this.style.background='#f44336'">🚪 Çıkış Yap</a>
+                        {% else %}
+                            <a href="/login" class="back-button" style="padding: 8px 15px;">Giriş Yap</a>
+                        {% endif %}
+                        <a href="/" class="back-button">← Ana Sayfaya Dön</a>
+                    </div>
+                </div>
+        </header>
+
+        <main>
+            {% if cart %}
+                <div class="cart-items">
+                    {% for item in cart %}
+                    <div class="cart-item" data-product="{{ item.product_name }}">
+                        <div class="cart-item-info">
+                            <h3>{{ item.product_name }}</h3>
+                            <p class="cart-item-category">{{ item.category }}</p>
+                        </div>
+                        <div class="cart-item-details">
+                            <div class="cart-item-quantity">
+                                <label for="quantity-{{ loop.index }}">Miktar:</label>
+                                <input type="number" 
+                                       id="quantity-{{ loop.index }}" 
+                                       class="quantity-input" 
+                                       min="1" 
+                                       value="{{ item.quantity }}"
+                                       data-product="{{ item.product_name }}"
+                                       onchange="updateCartQuantity('{{ item.product_name }}', this.value, {{ loop.index }})">
+                            </div>
+                            <div class="cart-item-price">
+                                {% set price = item.price|float %}
+                                {% set qty = item.quantity|int %}
+                                <span id="price-{{ loop.index }}">{{ "%.2f"|format(price) }} TL x {{ qty }} = {{ "%.2f"|format(price * qty) }} TL</span>
+                            </div>
+                        </div>
+                        <button class="remove-btn" onclick="removeFromCart('{{ item.product_name }}')">
+                            ✕ Kaldır
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="cart-summary">
+                    {% if user_logged_in %}
+                    <div class="discount-section" id="discountSection" style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 5px;">
+                        <h3 style="margin-bottom: 10px;">💰 İndirim Kuponu Kullan</h3>
+                        <select id="discountSelect" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 10px;">
+                            <option value="">İndirim kullanma</option>
+                        </select>
+                        <div id="discountInfo" style="font-size: 14px; color: #666;"></div>
+                    </div>
+                    {% endif %}
+                    <div class="total-section">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Ara Toplam:</span>
+                            <span id="subtotal-amount">{{ "%.2f"|format(total|default(0)|float) }} TL</span>
+                        </div>
+                        <div id="discount-row" style="display: none; justify-content: space-between; margin-bottom: 10px; color: #4CAF50;">
+                            <span>İndirim:</span>
+                            <span id="discount-amount">0.00 TL</span>
+                        </div>
+                        <h2>Toplam: <span id="total-amount">{{ "%.2f"|format(total|default(0)|float) }}</span> TL</h2>
+                    </div>
+                    <div class="checkout-actions">
+                        <button class="clear-cart-btn" onclick="clearCart()">Sepeti Temizle</button>
+                        <button class="checkout-btn" onclick="checkout()">Satın Al</button>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>Sepetiniz boş</p>
+                    <a href="/" class="back-link">Alışverişe Başla</a>
+                </div>
+            {% endif %}
+        </main>
+
+        <div id="message" class="message hidden"></div>
+
+        <footer>
+            <p>Socket Tabanlı Dağıtık Stok Yönetim Sistemi</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        {% if user_logged_in %}
+        // İndirimleri yükle
+        async function loadDiscounts() {
+            try {
+                const response = await fetch('/api/game/status');
+                const data = await response.json();
+                
+                if (data.success && data.discounts.length > 0) {
+                    const select = document.getElementById('discountSelect');
+                    select.innerHTML = '<option value="">İndirim kullanma</option>';
+                    
+                    data.discounts.forEach(discount => {
+                        const option = document.createElement('option');
+                        option.value = discount.id;
+                        option.textContent = `%${discount.percent} İndirim`;
+                        select.appendChild(option);
+                    });
+                    
+                    select.addEventListener('change', function() {
+                        applyDiscount();
+                    });
+                } else {
+                    document.getElementById('discountSection').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('İndirimler yüklenemedi:', error);
+            }
+        }
+        
+        function applyDiscount() {
+            const select = document.getElementById('discountSelect');
+            const discountId = select.value;
+            const subtotal = parseFloat(document.getElementById('subtotal-amount').textContent.replace(' TL', '').replace(',', '.'));
+            
+            if (!discountId) {
+                document.getElementById('discount-row').style.display = 'none';
+                document.getElementById('total-amount').textContent = subtotal.toFixed(2);
+                return;
+            }
+            
+            const selectedOption = select.options[select.selectedIndex];
+            const discountPercent = parseFloat(selectedOption.textContent.match(/%(\d+)/)[1]);
+            const discountAmount = (subtotal * discountPercent) / 100;
+            const total = subtotal - discountAmount;
+            
+            document.getElementById('discount-row').style.display = 'flex';
+            document.getElementById('discount-amount').textContent = `-${discountAmount.toFixed(2)} TL`;
+            document.getElementById('total-amount').textContent = total.toFixed(2);
+        }
+        
+        // Sayfa yüklendiğinde indirimleri yükle
+        loadDiscounts();
+        {% endif %}
+        
+        // Checkout fonksiyonunu güncelle
+        window.checkout = function() {
+            const discountId = {% if user_logged_in %}document.getElementById('discountSelect').value || null{% else %}null{% endif %};
+            
+            if (!confirm('Sepetteki tüm ürünleri satın almak istediğinize emin misiniz?')) {
+                return;
+            }
+            
+            const checkoutBtn = document.querySelector('.checkout-btn');
+            checkoutBtn.disabled = true;
+            checkoutBtn.textContent = 'İşleniyor...';
+            
+            const body = {};
+            if (discountId) {
+                body.discount_id = parseInt(discountId);
+            }
+            
+            fetch('/api/cart/checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(body)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    let message = data.message;
+                    if (data.discount_amount > 0) {
+                        message += ` (İndirim: ${data.discount_amount.toFixed(2)} TL)`;
+                    }
+                    showMessage(message + ` Toplam: ${data.final_total.toFixed(2)} TL`, 'success');
+                    updateCartCount(0);
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    let errorMsg = data.message;
+                    if (data.errors && data.errors.length > 0) {
+                        errorMsg += '\n' + data.errors.join('\n');
+                    }
+                    showMessage(errorMsg, 'error');
+                    if (data.purchased && data.purchased.length > 0) {
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 2000);
+                    }
+                }
+                checkoutBtn.disabled = false;
+                checkoutBtn.textContent = 'Satın Al';
+            })
+            .catch(error => {
+                showMessage('Bir hata oluştu: ' + error.message, 'error');
+                checkoutBtn.disabled = false;
+                checkoutBtn.textContent = 'Satın Al';
+            });
+        };
+    </script>
+</body>
+</html>
+

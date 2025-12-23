@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oyun - Stok Yönetim Sistemi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .game-container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .game-container h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .game-question {
+            font-size: 48px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        .game-input {
+            width: 200px;
+            padding: 15px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid #4CAF50;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .game-input:focus {
+            outline: none;
+            border-color: #45a049;
+        }
+        .btn-game {
+            padding: 15px 40px;
+            font-size: 18px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .btn-game:hover {
+            background: #45a049;
+        }
+        .btn-game:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-size: 16px;
+        }
+        .message.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .message.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .message.info {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        .discounts-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+        .discount-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+        }
+        .discount-percent {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            color: #4CAF50;
+        }
+        .countdown {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="game-container">
+            <h1>🎮 İndirim Oyunu</h1>
+            
+            {% if not can_play %}
+            <div class="message info">
+                <p>24 saat içinde zaten oyun oynadınız.</p>
+                <p>Yarın tekrar oynayabilirsiniz!</p>
+            </div>
+            {% else %}
+            <div id="gameArea">
+                <div class="game-question" id="question">
+                    <span id="num1">?</span> + <span id="num2">?</span> = ?
+                </div>
+                
+                <input type="number" id="answer" class="game-input" placeholder="Cevabınız" autofocus>
+                
+                <div>
+                    <button class="btn-game" id="submitBtn" onclick="checkAnswer()">Cevabı Gönder</button>
+                    <button class="btn-game" onclick="newQuestion()">Yeni Soru</button>
+                </div>
+                
+                <div id="message"></div>
+            </div>
+            {% endif %}
+            
+            <div class="discounts-section">
+                <h2>💰 Kazandığınız İndirimler</h2>
+                {% if discounts %}
+                <div id="discountsList">
+                    {% for discount in discounts %}
+                    <div class="discount-item">
+                        <div>
+                            <strong>İndirim Kuponu</strong>
+                            <div class="countdown">Oluşturulma: {{ discount[3] }}</div>
+                        </div>
+                        <div class="discount-percent">%{{ discount[1] }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p>Henüz indirim kazanmadınız. Oyunu oynayarak indirim kazanabilirsiniz!</p>
+                {% endif %}
+            </div>
+            
+            <a href="/" class="back-link">← Ana Sayfaya Dön</a>
+        </div>
+    </div>
+
+    <script>
+        let currentNum1 = 0;
+        let currentNum2 = 0;
+        
+        function generateQuestion() {
+            currentNum1 = Math.floor(Math.random() * 50) + 1;
+            currentNum2 = Math.floor(Math.random() * 50) + 1;
+            document.getElementById('num1').textContent = currentNum1;
+            document.getElementById('num2').textContent = currentNum2;
+            document.getElementById('answer').value = '';
+            document.getElementById('answer').focus();
+            document.getElementById('message').innerHTML = '';
+        }
+        
+        function newQuestion() {
+            generateQuestion();
+        }
+        
+        async function checkAnswer() {
+            const answer = document.getElementById('answer').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const messageDiv = document.getElementById('message');
+            
+            if (!answer) {
+                messageDiv.innerHTML = '<div class="message error">Lütfen bir cevap girin!</div>';
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Gönderiliyor...';
+            
+            try {
+                const response = await fetch('/api/game/play', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        answer: parseInt(answer),
+                        num1: currentNum1,
+                        num2: currentNum2
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.correct) {
+                        messageDiv.innerHTML = `<div class="message success">
+                            <h3>🎉 ${data.message}</h3>
+                            <p>İndiriminiz hesabınıza eklendi!</p>
+                        </div>`;
+                        
+                        // Sayfayı yenile (indirimleri göstermek için)
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 2000);
+                    } else {
+                        messageDiv.innerHTML = `<div class="message error">
+                            <p>${data.message}</p>
+                        </div>`;
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Cevabı Gönder';
+                    }
+                } else {
+                    messageDiv.innerHTML = `<div class="message error">
+                        <p>${data.message}</p>
+                    </div>`;
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Cevabı Gönder';
+                    
+                    if (data.message.includes('24 saat')) {
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 2000);
+                    }
+                }
+            } catch (error) {
+                messageDiv.innerHTML = `<div class="message error">
+                    <p>Bir hata oluştu: ${error.message}</p>
+                </div>`;
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Cevabı Gönder';
+            }
+        }
+        
+        // Enter tuşu ile gönder
+        document.getElementById('answer').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+        
+        // Sayfa yüklendiğinde soru oluştur
+        {% if can_play %}
+        generateQuestion();
+        {% endif %}
+    </script>
+</body>
+</html>
+
+
+
